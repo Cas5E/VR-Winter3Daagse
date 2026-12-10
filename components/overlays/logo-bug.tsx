@@ -18,9 +18,7 @@ export function LogoBug({
     <div
       className={cn("pointer-events-none absolute top-8 left-8", className)}
     >
-      <div className="bg-white px-4 py-3">
-        <WinterLogo className="w-[200px]" />
-      </div>
+      <WinterLogo className="w-[200px]" />
     </div>
   );
 }
