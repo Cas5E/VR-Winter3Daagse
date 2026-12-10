@@ -41,6 +41,14 @@ export function formatTrafficRoute(item: TrafficItem) {
   return route.endsWith(".") ? route : `${route}.`;
 }
 
+/** Vertraging als +6min, leeg als er geen filetijd is. */
+export function formatTrafficDelay(item: TrafficItem) {
+  if (item.kind !== "jam" || item.delayMin == null || item.delayMin <= 0) {
+    return "";
+  }
+  return `+${item.delayMin}min`;
+}
+
 export function formatTrafficMeta(item: TrafficItem) {
   if (item.kind === "radar") {
     const parts = ["Flitser"];
@@ -56,9 +64,6 @@ export function formatTrafficMeta(item: TrafficItem) {
   }
 
   const parts: string[] = [];
-  if (item.delayMin != null && item.delayMin > 0) {
-    parts.push(`+${item.delayMin} min`);
-  }
   if (item.lengthKm != null && item.lengthKm > 0) {
     parts.push(
       `${item.lengthKm.toLocaleString("nl-NL", { maximumFractionDigits: 1 })} km`,

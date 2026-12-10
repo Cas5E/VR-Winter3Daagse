@@ -96,7 +96,7 @@ export function OverlayPack({ pack }: { pack: OverlayPackId }) {
   };
 
   // Ticker blijft bij files/schema; bij fullscreen now-playing schuift die weg.
-  const tickerDocked =
+  const bottomBar =
     show.ticker && state.ticker.visible && !fullscreenUp;
 
   return (
@@ -108,7 +108,7 @@ export function OverlayPack({ pack }: { pack: OverlayPackId }) {
       ) : null}
       {show.logo ? <LogoBug state={state} /> : null}
       {show.live ? <LiveBadge state={state} /> : null}
-      {show.clock ? <ClockBadge state={state} /> : null}
+      {show.clock && !show.ticker ? <ClockBadge state={state} /> : null}
       {show.nowplayingFull ? (
         <NowPlayingFullscreen phase={fsMotion.phase} shown={fsMotion.shown} />
       ) : null}
@@ -117,16 +117,14 @@ export function OverlayPack({ pack }: { pack: OverlayPackId }) {
           phase={barMotion.phase}
           shown={barMotion.shown}
           className={
-            tickerDocked ? "bottom-[calc(3rem+80px+8px)]" : "bottom-12"
+            bottomBar ? "bottom-[calc(3rem+80px+8px)]" : "bottom-12"
           }
         />
       ) : null}
       {show.onAir && !fullscreenUp && !state.nowPlayingFullscreen ? (
         <OnAirCard
           state={state}
-          className={
-            tickerDocked ? "bottom-[calc(3rem+80px+8px)]" : "bottom-12"
-          }
+          className={bottomBar ? "bottom-[calc(3rem+80px)]" : undefined}
         />
       ) : null}
       {show.lower && !fullscreenUp ? <LowerThird state={state} /> : null}
@@ -136,12 +134,21 @@ export function OverlayPack({ pack }: { pack: OverlayPackId }) {
           nowPlaying={state.nowPlaying}
           nowPlayingProminent={nowPlayingProminent || hideNearEnd}
           active={!fullscreenUp}
+          showClock={state.clockVisible && !fullscreenUp}
         />
       ) : null}
       {show.coming && !fullscreenUp && !filesSlot.visible ? (
-        <ComingUpCard state={state} />
+        <ComingUpCard
+          state={state}
+          className={bottomBar ? "bottom-[calc(3rem+80px)]" : undefined}
+        />
       ) : null}
-      {show.files && !fullscreenUp ? <TrafficCard state={state} /> : null}
+      {show.files && !fullscreenUp ? (
+        <TrafficCard
+          state={state}
+          className={bottomBar ? "bottom-[calc(3rem+80px)]" : undefined}
+        />
+      ) : null}
       {show.guest && !fullscreenUp ? <GuestCard state={state} /> : null}
     </OverlayRoot>
   );

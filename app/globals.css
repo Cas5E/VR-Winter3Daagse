@@ -337,6 +337,34 @@ body.overlay-mode {
     both;
 }
 
+/* Straks-kaart schuift uit de ticker omhoog en zakt er weer in. */
+@keyframes rise-in {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes rise-out {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+.rise-enter {
+  animation: rise-in calc(36 * var(--frame)) cubic-bezier(0.16, 0.84, 0.18, 1) both;
+}
+
+.rise-leave {
+  animation: rise-out calc(28 * var(--frame)) cubic-bezier(0.64, 0.04, 0.82, 0.18)
+    both;
+}
+
 /* Rode slotbreedte → zwarte ticker schuift mee tot einde artist/title */
 .ticker-np-width {
   transition: width calc(36 * var(--frame)) cubic-bezier(0.16, 0.84, 0.18, 1),
@@ -387,11 +415,6 @@ body.overlay-mode {
     #000 calc(100% - 18px),
     transparent
   );
-}
-
-.plate-enter .traffic-scroll-mask,
-.plate-leave .traffic-scroll-mask {
-  mask-image: none;
 }
 
 .studio-grid {

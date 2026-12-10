@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { WinterLogo } from "@/components/brand/winter-logo";
-import { RoadShield } from "@/components/brand/road-shield";
+import { DelayBadge, RoadShield } from "@/components/brand/road-shield";
 import {
   Field,
   HoldSecField,
@@ -20,7 +20,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { formatTrafficMeta, formatTrafficRoute } from "@/lib/anwb";
+import {
+  formatTrafficDelay,
+  formatTrafficMeta,
+  formatTrafficRoute,
+} from "@/lib/anwb";
 import {
   MACRO_TARGETS,
   macroTargetDescription,
@@ -56,6 +60,7 @@ function parseComingUp(text: string) {
 export function DeskConsole() {
   const { state, connected, error, patch } = useBroadcastState();
   const [draft, setDraft] = useState<OverlayState | null>(null);
+  const [comingUpText, setComingUpText] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const view = useMemo(() => {
     const base = draft ?? state;
@@ -563,19 +568,22 @@ export function DeskConsole() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Field label="Coming-up (tijd + titel per regel)">
+            <Field label="Coming-up (tijd + titel per regel, tekst na : eronder)">
               <Textarea
                 rows={5}
-                value={comingUpToText(view.comingUp.items)}
-                onChange={(e) =>
+                value={comingUpText ?? comingUpToText(view.comingUp.items)}
+                onChange={(e) => {
+                  const text = e.target.value;
+                  setComingUpText(text);
                   setDraft({
                     ...view,
                     comingUp: {
                       ...view.comingUp,
-                      items: parseComingUp(e.target.value),
+                      items: parseComingUp(text),
                     },
-                  })
-                }
+                  });
+                }}
+                onBlur={() => setComingUpText(null)}
               />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -706,10 +714,11 @@ export function DeskConsole() {
               <ul className="max-h-48 space-y-1 overflow-auto border border-w3-lijn px-3 py-2 font-sans text-sm">
                 {view.traffic.items.map((item) => {
                   const meta = formatTrafficMeta(item);
+                  const delay = formatTrafficDelay(item);
                   return (
                     <li key={item.id} className="flex items-start gap-3">
                       <RoadShield road={item.road} size="sm" />
-                      <span className="min-w-0">
+                      <span className="min-w-0 flex-1">
                         <span className="block truncate">
                           {formatTrafficRoute(item)}
                         </span>
@@ -719,6 +728,7 @@ export function DeskConsole() {
                           </span>
                         ) : null}
                       </span>
+                      {delay ? <DelayBadge label={delay} size="sm" /> : null}
                     </li>
                   );
                 })}

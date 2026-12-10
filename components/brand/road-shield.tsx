@@ -46,3 +46,31 @@ export function RoadShield({
     </span>
   );
 }
+
+/** Vertragingshokje, zelfde maat als een wegschild. IJsblauw op de donkere kaart. */
+export function DelayBadge({
+  label,
+  size = "md",
+  className,
+}: {
+  label: string;
+  size?: "sm" | "md";
+  className?: string;
+}) {
+  const compact = size === "sm";
+
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center border-2 border-white bg-w3-ijs font-cta leading-none tracking-normal text-w3-nacht tabular-nums",
+        compact
+          ? "h-6 min-w-[3.1rem] px-1 text-[11px]"
+          : "h-8 min-w-[4.4rem] px-1.5 text-[15px]",
+        className,
+      )}
+      style={{ borderRadius: compact ? 3 : 4 }}
+    >
+      {label}
+    </span>
+  );
+}

@@ -78,7 +78,7 @@ export const DEFAULT_STATE: OverlayState = {
   },
   live: false,
   clockVisible: true,
-  logoVisible: true,
+  logoVisible: false,
   nowPlayingVisible: true,
   nowPlayingFullscreen: false,
   omniplayerStatus: "idle",

@@ -34,7 +34,7 @@ export function GuestCard({
           />
         </TitlePlate>
         {shown.role.trim() || shown.location.trim() ? (
-          <AccentBlock className="bg-ol-zwart text-[14px]">
+          <AccentBlock className="self-end bg-ol-zwart text-[14px]">
             {shown.role}
             {shown.location ? ` · ${shown.location}` : ""}
           </AccentBlock>

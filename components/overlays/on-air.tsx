@@ -144,22 +144,24 @@ export function OnAirCard({
 
   // Shell leave heeft voorrang op Nu Live↔Straks wissel-animatie.
   const motionClass =
-    shell.phase === "out" || shell.phase === "in"
-      ? shell.motionClass
-      : cardPhase === "in"
-        ? "plate-enter"
-        : cardPhase === "out"
-          ? "plate-leave"
-          : undefined;
+    shell.phase === "in"
+      ? "rise-enter"
+      : shell.phase === "out"
+        ? "rise-leave"
+        : cardPhase === "in"
+          ? "rise-enter"
+          : cardPhase === "out"
+            ? "rise-leave"
+            : undefined;
 
   return (
     <div
       className={cn(
-        "pointer-events-none absolute right-10 bottom-12 w-[520px]",
+        "pointer-events-none absolute right-10 bottom-12 z-30 w-[520px] overflow-hidden",
         className,
       )}
     >
-      <div className={cn("flex flex-col items-end", motionClass)}>
+      <div className={cn("flex flex-col items-stretch", motionClass)}>
         <AccentBlock className="self-end text-[13px]">
           {card.kind === "now" ? "Nu Live" : "Straks"}
         </AccentBlock>

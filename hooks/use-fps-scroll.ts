@@ -36,20 +36,31 @@ export function useFpsScroll({
 
     let offset = 0;
     let size = 0;
+    let fontsReady = document.fonts?.status === "loaded";
+
+    const apply = () => {
+      track.style.transform =
+        axis === "x"
+          ? `translate3d(${-offset}px,0,0)`
+          : `translate3d(0,${-offset}px,0)`;
+    };
 
     const measure = () => {
-      size = axis === "x" ? segment.offsetWidth : segment.offsetHeight;
+      const next = axis === "x" ? segment.offsetWidth : segment.offsetHeight;
+      if (next === size) return;
+      if (size > 0 && next > 0 && offset > 0) {
+        offset = (offset / size) * next;
+      }
+      size = next;
+      if (size > 0) offset %= size;
+      apply();
     };
     measure();
 
     const observer = new ResizeObserver(() => {
       measure();
-      if (size > 0) offset %= size;
     });
     observer.observe(segment);
-
-    offset = 0;
-    track.style.transform = "translate3d(0,0,0)";
 
     let raf = 0;
     let last = performance.now();
@@ -59,24 +70,21 @@ export function useFpsScroll({
       const dt = now - last;
       last = now;
 
-      if (!pausedRef.current) {
+      if (!pausedRef.current && fontsReady && size > 0) {
         carry += dt;
-        if (carry > FRAME_MS * 3) carry = FRAME_MS;
+        // Geen inhaal-sprong als het tabblad of de animatie even stil lag.
+        if (carry > FRAME_MS) carry = FRAME_MS;
 
-        while (carry >= FRAME_MS) {
+        if (carry >= FRAME_MS) {
           carry -= FRAME_MS;
-          if (size > 0) {
-            const pxPerFrame = size / (loopMs / FRAME_MS);
-            offset += pxPerFrame;
-            if (offset >= size) offset -= size;
-            track.style.transform =
-              axis === "x"
-                ? `translate3d(${-offset}px,0,0)`
-                : `translate3d(0,${-offset}px,0)`;
-          }
+          const pxPerFrame = size / (loopMs / FRAME_MS);
+          offset += pxPerFrame;
+          if (offset >= size) offset -= size;
+          apply();
         }
       } else {
         carry = 0;
+        last = now;
       }
 
       raf = window.requestAnimationFrame(step);
@@ -84,7 +92,17 @@ export function useFpsScroll({
 
     raf = window.requestAnimationFrame(step);
 
+    let cancelled = false;
+    if (!fontsReady && document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        if (cancelled) return;
+        fontsReady = true;
+        measure();
+      });
+    }
+
     return () => {
+      cancelled = true;
       window.cancelAnimationFrame(raf);
       observer.disconnect();
     };

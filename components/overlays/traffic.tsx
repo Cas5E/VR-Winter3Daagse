@@ -3,10 +3,11 @@
 import { memo, useMemo, useRef } from "react";
 
 import { AccentBlock, TitlePlate } from "@/components/brand/title-plate";
-import { RoadShield } from "@/components/brand/road-shield";
+import { DelayBadge, RoadShield } from "@/components/brand/road-shield";
 import { useFpsScroll } from "@/hooks/use-fps-scroll";
 import { useOverlayPresence } from "@/hooks/use-overlay-presence";
 import {
+  formatTrafficDelay,
   formatTrafficMeta,
   formatTrafficRoute,
 } from "@/lib/anwb";
@@ -19,10 +20,11 @@ function TrafficRows({ items }: { items: TrafficItem[] }) {
     <>
       {items.map((item) => {
         const meta = formatTrafficMeta(item);
+        const delay = formatTrafficDelay(item);
         return (
           <li
             key={item.id}
-            className="grid grid-cols-[auto_1fr] items-start gap-x-3 py-2 first:pt-0 last:pb-0"
+            className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3"
           >
             <RoadShield road={item.road} className="mt-0.5" />
             <span className="min-w-0">
@@ -35,6 +37,7 @@ function TrafficRows({ items }: { items: TrafficItem[] }) {
                 </span>
               ) : null}
             </span>
+            {delay ? <DelayBadge label={delay} /> : <span />}
           </li>
         );
       })}
@@ -79,11 +82,14 @@ const TrafficList = memo(function TrafficList({
         className="will-change-transform"
         style={{ transform: "translate3d(0,0,0)", backfaceVisibility: "hidden" }}
       >
-        <ul ref={segmentRef} className="w-full">
+        <ul
+          ref={segmentRef}
+          className={cn("flex w-full flex-col gap-4", needsScroll && "pb-4")}
+        >
           <TrafficRows items={items} />
         </ul>
         {needsScroll ? (
-          <ul className="w-full" aria-hidden>
+          <ul className="flex w-full flex-col gap-4" aria-hidden>
             <TrafficRows items={items} />
           </ul>
         ) : null}
@@ -113,27 +119,24 @@ export function TrafficCard({
       state.traffic.message,
     ],
   );
-  const { shown, motionClass, visible, phase } = useOverlayPresence(
+  const { shown, visible, phase } = useOverlayPresence(
     state.traffic.visible,
     trafficView,
   );
+  const motionClass =
+    phase === "in" ? "rise-enter" : phase === "out" ? "rise-leave" : undefined;
 
   if (!visible) return null;
 
   return (
     <div
       className={cn(
-        "pointer-events-none absolute top-36 right-12 w-[520px]",
+        "pointer-events-none absolute right-10 bottom-12 z-30 w-[520px] overflow-hidden",
         className,
       )}
     >
-      <div
-        className={cn(
-          "flex flex-col items-stretch overflow-hidden",
-          motionClass,
-        )}
-      >
-        <AccentBlock className="self-start text-[13px]">
+      <div className={cn("flex flex-col items-stretch", motionClass)}>
+        <AccentBlock className="self-end text-[13px]">
           {shown.headline || "Files & flitsers"}
         </AccentBlock>
         <TitlePlate tone="black">

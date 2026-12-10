@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { TickerClock } from "@/components/overlays/clock";
 import { OL } from "@/lib/brand";
 import { FRAME_MS, frames } from "@/lib/fps";
 import {
@@ -343,6 +344,127 @@ function TickerLeadingSlot({
 }
 
 /**
+ * Rode klok rechts. Breedte 0 ↔ klok, zelfde schuif als now playing,
+ * zodat de tickertekst mee beweegt.
+ */
+function TickerClockSlot({ show }: { show: boolean }) {
+  const meterRef = useRef<HTMLDivElement>(null);
+  const prevShowRef = useRef(show);
+  const animatingRef = useRef(false);
+
+  const [layerOn, setLayerOn] = useState(show);
+  const [leaving, setLeaving] = useState(false);
+  const [entering, setEntering] = useState(show);
+  const [widthTween, setWidthTween] = useState(false);
+  const [slotWidth, setSlotWidth] = useState(show ? 1 : 0);
+
+  const readWidth = () =>
+    Math.max(1, Math.ceil(meterRef.current?.getBoundingClientRect().width ?? 0));
+
+  useLayoutEffect(() => {
+    const was = prevShowRef.current;
+    prevShowRef.current = show;
+    if (show === was) return;
+
+    animatingRef.current = true;
+    setWidthTween(true);
+    const clearAnim = window.setTimeout(() => {
+      animatingRef.current = false;
+      setWidthTween(false);
+    }, frames(38));
+
+    if (show) {
+      setLeaving(false);
+      setEntering(true);
+      setLayerOn(true);
+      setSlotWidth(0);
+
+      let raf2 = 0;
+      const raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => {
+          setSlotWidth(readWidth());
+        });
+      });
+      const endEnter = window.setTimeout(() => setEntering(false), frames(36));
+      return () => {
+        window.cancelAnimationFrame(raf1);
+        window.cancelAnimationFrame(raf2);
+        window.clearTimeout(clearAnim);
+        window.clearTimeout(endEnter);
+      };
+    }
+
+    setLeaving(true);
+    setEntering(false);
+    setLayerOn(true);
+    setSlotWidth(Math.max(slotWidth, readWidth()));
+
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        setSlotWidth(0);
+      });
+    });
+
+    const done = window.setTimeout(() => {
+      setLeaving(false);
+      setLayerOn(false);
+    }, frames(36));
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      window.clearTimeout(done);
+      window.clearTimeout(clearAnim);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [show]);
+
+  useLayoutEffect(() => {
+    if (!show || leaving || !layerOn || animatingRef.current) return;
+    const next = readWidth();
+    if (next > 1 && next !== slotWidth) setSlotWidth(next);
+  }, [show, leaving, layerOn, slotWidth]);
+
+  if (!layerOn && slotWidth <= 0) return null;
+
+  const w = Math.max(0, slotWidth);
+
+  return (
+    <>
+      <div
+        className="pointer-events-none fixed top-0 left-0 -z-50 whitespace-nowrap opacity-0"
+        aria-hidden
+      >
+        <div ref={meterRef}>
+          <TickerClock />
+        </div>
+      </div>
+
+      <div
+        className={cn(
+          "relative z-20 h-full shrink-0 overflow-hidden bg-ol-rood",
+          widthTween && "ticker-np-width",
+        )}
+        style={{ width: w, minWidth: w, maxWidth: w }}
+      >
+        {layerOn ? (
+          <div
+            className={cn(
+              "relative z-10 h-full w-max",
+              leaving && "ticker-np-leave",
+              entering && "ticker-np-enter",
+            )}
+          >
+            <TickerClock />
+          </div>
+        ) : null}
+      </div>
+    </>
+  );
+}
+
+/**
  * Eigen presence: ticker.visible (+ optioneel active, bv. niet bij fullscreen).
  * Andere overlays (files/schema/…) mogen scroll/animatie niet resetten.
  */
@@ -408,6 +530,7 @@ export function Ticker({
   nowPlaying,
   nowPlayingProminent,
   active = true,
+  showClock = false,
   className,
 }: {
   ticker: TickerSlice;
@@ -416,6 +539,8 @@ export function Ticker({
   nowPlayingProminent: boolean;
   /** False bij fullscreen now-playing → hele ticker schuift weg. */
   active?: boolean;
+  /** Rode klokcel rechts, even hoog als de balk. */
+  showClock?: boolean;
   className?: string;
 }) {
   const { phase, visible, items, speed } = useIndependentTicker(
@@ -442,27 +567,34 @@ export function Ticker({
   return (
     <div
       className={cn(
-        "pointer-events-none absolute right-10 bottom-12 left-10 z-40 flex h-[80px] items-stretch overflow-visible",
-        phase === "in" && "ticker-enter",
-        phase === "out" && "ticker-leave",
+        "pointer-events-none absolute right-10 bottom-12 left-10 z-40 flex h-[80px] items-stretch",
         className,
       )}
     >
-      <TickerLeadingSlot
-        showBadge={showNowPlayingBadge}
-        nowPlaying={badgeShown}
-      />
       <div
-        className="relative z-10 flex min-w-0 flex-1 items-center overflow-hidden text-white"
-        style={{ backgroundColor: OL.zwart }}
-      >
-        {items.length === 0 ? (
-          <p className="px-8 font-sans text-[24px] leading-none font-bold text-white">
-            Geen tickertekst — vul regels in via de regietafel.
-          </p>
-        ) : (
-          <TickerTrack items={items} speed={speed} />
+        className={cn(
+          "flex min-w-0 flex-1 items-stretch overflow-visible",
+          phase === "in" && "ticker-enter",
+          phase === "out" && "ticker-leave",
         )}
+      >
+        <TickerLeadingSlot
+          showBadge={showNowPlayingBadge}
+          nowPlaying={badgeShown}
+        />
+        <div
+          className="relative z-10 flex min-w-0 flex-1 items-center overflow-hidden text-white"
+          style={{ backgroundColor: OL.zwart }}
+        >
+          {items.length === 0 ? (
+            <p className="px-8 font-sans text-[24px] leading-none font-bold text-white">
+              Geen tickertekst — vul regels in via de regietafel.
+            </p>
+          ) : (
+            <TickerTrack items={items} speed={speed} />
+          )}
+        </div>
+        <TickerClockSlot show={showClock} />
       </div>
     </div>
   );

@@ -55,12 +55,12 @@ export const MACRO_TARGETS: {
   {
     id: "logo",
     label: "Logo-bug",
-    description: "Winter3Daagse-logo linksboven",
+    description: "Winter3Daagse-logo rechtsboven",
   },
   {
     id: "clock",
     label: "Klok",
-    description: "Tijd rechtsboven (Europe/Amsterdam)",
+    description: "Tijd rechts in de ticker, rode cel (Europe/Amsterdam)",
   },
   {
     id: "live",
@@ -170,6 +170,13 @@ function withTarget(
     case "live":
       return { ...patch, live: show };
   }
+}
+
+export function overlayTargetPatch(
+  target: OverlayMacroTarget,
+  show: boolean,
+): OverlayPatch {
+  return withTarget({}, target, show);
 }
 
 export function patchFromMacro(

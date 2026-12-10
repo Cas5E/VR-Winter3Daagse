@@ -45,8 +45,8 @@ Losse lagen:
 - `/overlay/lower-third` — titelbalk persoon (winterrood vlak + nachtblauwe regel)
 - `/overlay/now-playing` — nu te horen (balk, 15 seconden)
 - `/overlay/now-playing-full` — fullscreen now playing (eigen bron; vinkje op de regietafel)
-- `/overlay/logo` — Winter3Daagse-logo linksboven
-- `/overlay/clock` — klok (Europe/Amsterdam)
+- `/overlay/logo` — Winter3Daagse-logo rechtsboven
+- `/overlay/clock` — klok rechts in de ticker (rode cel, Europe/Amsterdam)
 - `/overlay/ticker` — onderbalk
 - `/overlay/coming-up` — straks
 - `/overlay/files` — ANWB files en flitsers (geen dichte wegen of werkzaamheden; scrollt bij een lange lijst)

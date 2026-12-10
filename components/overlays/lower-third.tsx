@@ -37,7 +37,7 @@ export function LowerThird({
           />
         </TitlePlate>
         {shown.role.trim() ? (
-          <AccentBlock className="bg-ol-zwart text-[15px]">
+          <AccentBlock className="self-end bg-ol-zwart text-[15px]">
             {shown.role}
           </AccentBlock>
         ) : null}

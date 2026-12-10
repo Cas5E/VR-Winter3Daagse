@@ -2,18 +2,11 @@
 
 import { useEffect, useState } from "react";
 
-import { TitlePlate } from "@/components/brand/title-plate";
 import { snapMs } from "@/lib/fps";
 import type { OverlayState } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export function ClockBadge({
-  state,
-  className,
-}: {
-  state: OverlayState;
-  className?: string;
-}) {
+export function useAmsterdamClock() {
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -31,24 +24,49 @@ export function ClockBadge({
     return () => window.clearTimeout(timeout);
   }, []);
 
-  if (!state.clockVisible) return null;
-
-  const time = new Intl.DateTimeFormat("nl-NL", {
+  return new Intl.DateTimeFormat("nl-NL", {
     hour: "2-digit",
     minute: "2-digit",
     timeZone: "Europe/Amsterdam",
   }).format(now);
+}
+
+/** Rode klokcel, even hoog als de ticker (80px). */
+export function TickerClock({ className }: { className?: string }) {
+  const time = useAmsterdamClock();
 
   return (
     <div
       className={cn(
-        "pointer-events-none absolute top-8 right-10",
+        "flex h-full shrink-0 items-center bg-ol-rood px-6 text-white",
         className,
       )}
     >
-      <TitlePlate tone="black" className="plate-enter" contentClassName="flex-row items-center px-5 py-3">
-        <p className="font-cta text-xl leading-none tracking-[0.12em]">{time}</p>
-      </TitlePlate>
+      <p className="font-kop text-[36px] leading-none tracking-[0.04em] tabular-nums">
+        {time}
+      </p>
+    </div>
+  );
+}
+
+/** Losse kloklaag: zelfde plek en hoogte als de rechtercel van de ticker. */
+export function ClockBadge({
+  state,
+  className,
+}: {
+  state: OverlayState;
+  className?: string;
+}) {
+  if (!state.clockVisible) return null;
+
+  return (
+    <div
+      className={cn(
+        "pointer-events-none absolute right-10 bottom-12 z-40 h-[80px]",
+        className,
+      )}
+    >
+      <TickerClock className="plate-enter" />
     </div>
   );
 }

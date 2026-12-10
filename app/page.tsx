@@ -28,12 +28,12 @@ const OVERLAYS = [
   {
     href: "/overlay/logo",
     title: "Logo-bug",
-    copy: "Winter3Daagse-logo linksboven, op wit, met vrije ruimte.",
+    copy: "Winter3Daagse-logo rechtsboven, transparant.",
   },
   {
     href: "/overlay/clock",
     title: "Klok",
-    copy: "Tijd in Europe/Amsterdam, rechtsboven.",
+    copy: "Tijd rechts in de ticker: rode cel, even hoog als de balk.",
   },
   {
     href: "/overlay/ticker",
@@ -79,6 +79,12 @@ export default function HomePage() {
             className="inline-flex items-center rounded-full bg-w3-donker px-5 py-3 font-sans text-[15px] font-bold text-white hover:bg-w3-nacht"
           >
             Open de regietafel
+          </Link>
+          <Link
+            href="/knoppen"
+            className="inline-flex items-center rounded-full bg-white px-5 py-3 font-sans text-[15px] font-bold text-w3-donker ring-1 ring-w3-lijn hover:bg-w3-ijs"
+          >
+            Snelknoppen
           </Link>
           <Link
             href="/preview"
