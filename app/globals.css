@@ -174,10 +174,10 @@ body.overlay-mode {
   animation: eq-bounce calc(36 * var(--frame)) ease-in-out infinite;
 }
 
-/* Ticker-scroll loopt via rAF @ 50 fps in components/overlays/ticker.tsx */
+/* Ticker-scroll: lineaire compositor-animatie, gesampled op 1080p50. */
 .ticker-track {
   backface-visibility: hidden;
-  transform: translate3d(0, 0, 0);
+  will-change: transform;
 }
 
 @keyframes live-pulse {

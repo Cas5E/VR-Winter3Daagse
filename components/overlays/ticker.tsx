@@ -4,7 +4,7 @@ import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { TickerClock } from "@/components/overlays/clock";
 import { OL } from "@/lib/brand";
-import { FRAME_MS, frames } from "@/lib/fps";
+import { frames } from "@/lib/fps";
 import {
   normalizeTickerSpeed,
   tickerLoopMs,
@@ -43,84 +43,48 @@ const TickerTrack = memo(
   function TickerTrack({ items, speed }: TickerTrackProps) {
     const trackRef = useRef<HTMLDivElement>(null);
     const segmentRef = useRef<HTMLDivElement>(null);
-    const offsetRef = useRef(0);
-    const widthRef = useRef(0);
+    const progressRef = useRef(0);
     const loopMs = tickerLoopMs(speed);
     const contentKey = items.join("\u0001");
 
-    // Scroll-loop: niet herstarten bij nieuwe items (voorkomt glitch/jump).
-    useEffect(() => {
+    // Lineaire compositor-animatie. OBS 1080p50 samplet dan elk frame
+    // dezelfde afstand, zonder JavaScript-stappen die een frame overslaan.
+    useLayoutEffect(() => {
       const track = trackRef.current;
-      const segment = segmentRef.current;
-      if (!track || !segment) return;
+      if (!track) return;
 
-      const measure = () => {
-        widthRef.current = segment.offsetWidth;
-        if (widthRef.current > 0) {
-          offsetRef.current %= widthRef.current;
-        }
-      };
-      measure();
-
-      const observer = new ResizeObserver(measure);
-      observer.observe(segment);
-
-      let raf = 0;
-      let last = performance.now();
-      let carry = 0;
-
-      const step = (now: number) => {
-        carry += now - last;
-        last = now;
-        if (carry > FRAME_MS * 3) carry = FRAME_MS;
-
-        while (carry >= FRAME_MS) {
-          carry -= FRAME_MS;
-          const width = widthRef.current;
-          if (width > 0) {
-            const pxPerFrame = width / (loopMs / FRAME_MS);
-            offsetRef.current += pxPerFrame;
-            if (offsetRef.current >= width) {
-              offsetRef.current -= width;
-            }
-            track.style.transform = `translate3d(${-offsetRef.current}px,0,0)`;
-          }
-        }
-
-        raf = window.requestAnimationFrame(step);
-      };
-
-      raf = window.requestAnimationFrame(step);
+      const duration = loopMs;
+      const anim = track.animate(
+        [
+          { transform: "translate3d(0,0,0)" },
+          { transform: "translate3d(-50%,0,0)" },
+        ],
+        {
+          duration,
+          iterations: Infinity,
+          easing: "linear",
+          fill: "both",
+        },
+      );
+      anim.currentTime = progressRef.current * duration;
 
       return () => {
-        window.cancelAnimationFrame(raf);
-        observer.disconnect();
+        const time = Number(anim.currentTime);
+        if (Number.isFinite(time) && duration > 0) {
+          progressRef.current = (time % duration) / duration;
+        }
+        anim.cancel();
       };
-    }, [speed, loopMs]);
-
-    // Nieuwe tekst: alleen hermeten, scrollpositie behouden
-    useLayoutEffect(() => {
-      const segment = segmentRef.current;
-      if (!segment) return;
-      widthRef.current = segment.offsetWidth;
-      if (widthRef.current > 0) {
-        offsetRef.current %= widthRef.current;
-      }
-      const track = trackRef.current;
-      if (track) {
-        track.style.transform = `translate3d(${-offsetRef.current}px,0,0)`;
-      }
-    }, [contentKey]);
+    }, [loopMs, contentKey]);
 
     return (
       <div
         ref={trackRef}
-        className="ticker-track flex w-max items-center whitespace-nowrap will-change-transform"
-        style={{ transform: "translate3d(0,0,0)", backfaceVisibility: "hidden" }}
+        className="ticker-track flex w-max items-center whitespace-nowrap"
       >
         <div
           ref={segmentRef}
-          className="flex items-center gap-16 px-10 font-sans text-[24px] leading-none font-bold tracking-[0.02em] text-white"
+          className="flex items-center gap-16 pr-16 font-sans text-[24px] leading-none font-bold tracking-[0.02em] text-white"
         >
           {items.map((item, index) => (
             <span key={`a-${index}`} className="flex items-center gap-16">
@@ -134,7 +98,7 @@ const TickerTrack = memo(
         </div>
         <div
           aria-hidden
-          className="flex items-center gap-16 px-10 font-sans text-[24px] leading-none font-bold tracking-[0.02em] text-white"
+          className="flex items-center gap-16 pr-16 font-sans text-[24px] leading-none font-bold tracking-[0.02em] text-white"
         >
           {items.map((item, index) => (
             <span key={`b-${index}`} className="flex items-center gap-16">
